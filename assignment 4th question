@@ -1,0 +1,65 @@
+#include <stdio.h>
+#include <string.h>
+int main()
+{
+    char station[32];
+    char command[32];
+    char ack[32];
+    int len;
+    printf("Enter station name: ");
+    if (fgets(station, sizeof(station), stdin) == NULL)
+    {
+        printf("Input error\n");
+        return 0;
+    }
+    len = strlen(station);
+    if (len > 0 && station[len - 1] == '\n')
+    {
+        station[len - 1] = '\0';
+    }
+    else
+    {
+        printf("Station name too long\n");
+        return 0;
+    }
+    if (strlen(station) == 0)
+    {
+        printf("Empty station name\n");
+        return 0;
+    }
+    printf("Enter command: ");
+    if (fgets(command, sizeof(command), stdin) == NULL)
+    {
+        printf("Input error\n");
+        return 0;
+    }
+    len = strlen(command);
+    if (len > 0 && command[len - 1] == '\n')
+    {
+        command[len - 1] = '\0';
+    }
+    else
+    {
+        printf("Command too long\n");
+        return 0;
+    }
+    if (strcmp(command, "START") == 0 ||
+        strcmp(command, "STOP") == 0 ||
+        strcmp(command, "STATUS") == 0)
+    {
+        if (snprintf(ack, sizeof(ack),
+                     "ACK %.10s %.10s",
+                     station, command) >= sizeof(ack))
+        {
+        }
+            printf("Acknowledgement too long\n");
+            return 0;
+        printf("Valid command\n");
+        printf("Acknowledgement: %s\n", ack);
+    }
+    else
+    {
+        printf("Invalid command\n");
+    }
+    return 0;
+} 
