@@ -1,0 +1,102 @@
+#include <stdio.h>
+#define MAX_CHANNELS 8
+#define MAX_SAMPLES 8
+struct Frame
+{
+    int channel;
+    int count;
+    int sample[MAX_SAMPLES];
+};
+int validateFrame(struct Frame f)
+{
+    int i;
+    if (f.channel < 0 || f.channel >= MAX_CHANNELS)
+        return 0;
+    if (f.count < 1 || f.count > MAX_SAMPLES)
+        return 0;
+    for (i = 0; i < f.count; i++)
+    {
+        if (f.sample[i] < -1 || f.sample[i] > 100)
+            return 0;
+    }
+    return 1;
+}
+int calculateScore(struct Frame f)
+{
+    int i, score = 0;
+    for (i = 0; i < f.count; i++)
+    {
+        if (f.sample[i] >= 80)
+            score++;
+    }
+    return score;
+}
+void selectChannel(struct Frame f,
+                   int *status,
+{
+    int score;
+                   int *selectedIndex,
+                   int *bestScore)
+    if (!validateFrame(f))
+    {
+        *status = 0;
+        return;
+    }
+    score = calculateScore(f);
+    if (score > *bestScore)
+    {
+        *bestScore = score;
+        *selectedIndex = f.channel;
+    }
+    *status = 1;
+}
+int main()
+{
+    struct Frame f;
+    int n, i, j;
+    int status = 0;
+    int selectedIndex = -1;
+    int bestScore = -1;
+    printf("Enter number of frames: ");
+    scanf("%d", &n);
+    if (n < 1 || n > MAX_CHANNELS)
+    {
+        printf("Invalid number of frames\n");
+        return 0;
+    }
+    for (i = 0; i < n; i++)
+    {
+        printf("\nEnter channel index: ");
+        scanf("%d", &f.channel);
+        printf("Enter number of samples: ");
+        scanf("%d", &f.count);
+        if (f.count < 1 || f.count > MAX_SAMPLES)
+        {
+            printf("Invalid frame\n");
+            continue;
+        }
+        printf("Enter samples:\n");
+        for (j = 0; j < f.count; j++)
+        {
+            scanf("%d", &f.sample[j]);
+        }
+        selectChannel(f, &status,
+                      &selectedIndex, &bestScore);
+        if (status == 1)
+        {
+            printf("Valid frame\n");
+            printf("Current selected channel: %d\n",
+                   selectedIndex);
+            printf("Anomaly score: %d\n", bestScore);
+        }
+        else
+        {
+            printf("Invalid frame\n");
+            printf("Previous selected channel: %d\n",
+                   selectedIndex);
+        }
+    }
+    printf("\nFinal selected channel: %d\n", selectedIndex);
+    printf("Final anomaly score: %d\n", bestScore);
+    return 0;
+}
